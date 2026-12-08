@@ -33,7 +33,7 @@ pub trait Zero: Sized + Add<Self, Output = Self> {
 
 /// Defines an associated constant representing the additive identity element
 /// for `Self`.
-pub trait ConstZero: Zero {
+pub const trait ConstZero: Zero {
     /// The additive identity element of `Self`, `0`.
     const ZERO: Self;
 }
@@ -51,7 +51,7 @@ macro_rules! zero_impl {
             }
         }
 
-        impl ConstZero for $t {
+        const impl ConstZero for $t {
             const ZERO: Self = $v;
         }
     };
@@ -82,10 +82,6 @@ where
         self.0.is_zero()
     }
 
-    fn set_zero(&mut self) {
-        self.0.set_zero();
-    }
-
     fn zero() -> Self {
         Wrapping(T::zero())
     }
@@ -105,10 +101,6 @@ where
 {
     fn is_zero(&self) -> bool {
         self.0.is_zero()
-    }
-
-    fn set_zero(&mut self) {
-        self.0.set_zero();
     }
 
     fn zero() -> Self {
@@ -164,7 +156,7 @@ pub trait One: Sized + Mul<Self, Output = Self> {
 
 /// Defines an associated constant representing the multiplicative identity
 /// element for `Self`.
-pub trait ConstOne: One {
+pub const trait ConstOne: One {
     /// The multiplicative identity element of `Self`, `1`.
     const ONE: Self;
 }
@@ -182,7 +174,7 @@ macro_rules! one_impl {
             }
         }
 
-        impl ConstOne for $t {
+        const impl ConstOne for $t {
             const ONE: Self = $v;
         }
     };
@@ -209,10 +201,6 @@ impl<T: One> One for Wrapping<T>
 where
     Wrapping<T>: Mul<Output = Wrapping<T>>,
 {
-    fn set_one(&mut self) {
-        self.0.set_one();
-    }
-
     fn one() -> Self {
         Wrapping(T::one())
     }
@@ -230,10 +218,6 @@ impl<T: One> One for Saturating<T>
 where
     Saturating<T>: Mul<Output = Saturating<T>>,
 {
-    fn set_one(&mut self) {
-        self.0.set_one();
-    }
-
     fn one() -> Self {
         Saturating(T::one())
     }

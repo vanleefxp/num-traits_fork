@@ -1,6 +1,6 @@
 use core::ops::{Div, Rem};
 
-pub trait Euclid: Sized + Div<Self, Output = Self> + Rem<Self, Output = Self> {
+pub const trait Euclid: Sized + Div<Self, Output = Self> + Rem<Self, Output = Self> {
     /// Calculates Euclidean division, the matching method for `rem_euclid`.
     ///
     /// This computes the integer `n` such that
@@ -71,7 +71,7 @@ pub trait Euclid: Sized + Div<Self, Output = Self> + Rem<Self, Output = Self> {
 
 macro_rules! euclid_forward_impl {
     ($($t:ty)*) => {$(
-        impl Euclid for $t {
+        const impl Euclid for $t {
             #[inline]
             fn div_euclid(&self, v: &$t) -> Self {
                 <$t>::div_euclid(*self, *v)
@@ -88,8 +88,24 @@ macro_rules! euclid_forward_impl {
 euclid_forward_impl!(isize i8 i16 i32 i64 i128);
 euclid_forward_impl!(usize u8 u16 u32 u64 u128);
 
+macro_rules! euclid_forward_float_impl {
+    ($($t:ty)*) => {$(
+        impl Euclid for $t {
+            #[inline]
+            fn div_euclid(&self, v: &$t) -> Self {
+                <$t>::div_euclid(*self, *v)
+            }
+
+            #[inline]
+            fn rem_euclid(&self, v: &$t) -> Self {
+                <$t>::rem_euclid(*self, *v)
+            }
+        }
+    )*}
+}
+
 #[cfg(feature = "std")]
-euclid_forward_impl!(f32 f64);
+euclid_forward_float_impl!(f32 f64);
 
 #[cfg(not(feature = "std"))]
 impl Euclid for f32 {
@@ -135,7 +151,7 @@ impl Euclid for f64 {
     }
 }
 
-pub trait CheckedEuclid: Euclid {
+pub const trait CheckedEuclid: Euclid {
     /// Performs euclid division, returning `None` on division by zero or if
     /// overflow occurred.
     fn checked_div_euclid(&self, v: &Self) -> Option<Self>;
@@ -161,14 +177,25 @@ pub trait CheckedEuclid: Euclid {
     ///
     /// assert_eq!(Some((div.unwrap(), rem.unwrap())), CheckedEuclid::checked_div_rem_euclid(&x, &y));
     /// ```
-    fn checked_div_rem_euclid(&self, v: &Self) -> Option<(Self, Self)> {
-        Some((self.checked_div_euclid(v)?, self.checked_rem_euclid(v)?))
+    fn checked_div_rem_euclid(&self, v: &Self) -> Option<(Self, Self)>
+    where
+        Self: Copy,
+    {
+        let div = match self.checked_div_euclid(v) {
+            Some(div) => div,
+            None => return None,
+        };
+        let rem = match self.checked_rem_euclid(v) {
+            Some(rem) => rem,
+            None => return None,
+        };
+        Some((div, rem))
     }
 }
 
 macro_rules! checked_euclid_forward_impl {
     ($($t:ty)*) => {$(
-        impl CheckedEuclid for $t {
+        const impl CheckedEuclid for $t {
             #[inline]
             fn checked_div_euclid(&self, v: &$t) -> Option<Self> {
                 <$t>::checked_div_euclid(*self, *v)

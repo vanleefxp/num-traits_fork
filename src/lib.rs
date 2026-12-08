@@ -17,6 +17,7 @@
 #![doc(html_root_url = "https://docs.rs/num-traits/0.2")]
 #![deny(unconditional_recursion)]
 #![no_std]
+#![feature(const_trait_impl, const_precise_live_drops)]
 
 // Need to explicitly bring the crate in for inherent float methods
 #[cfg(feature = "std")]

@@ -8,7 +8,7 @@ use core::{i128, i16, i32, i64, i8, isize};
 use core::{u128, u16, u32, u64, u8, usize};
 
 /// Numbers which have upper and lower bounds
-pub trait Bounded {
+pub const trait Bounded {
     // FIXME (#5527): These should be associated constants
     /// Returns the smallest finite number this type can represent
     fn min_value() -> Self;
@@ -17,7 +17,7 @@ pub trait Bounded {
 }
 
 /// Numbers which have lower bounds
-pub trait LowerBounded {
+pub const trait LowerBounded {
     /// Returns the smallest finite number this type can represent
     fn min_value() -> Self;
 }
@@ -30,7 +30,7 @@ impl<T: Bounded> LowerBounded for T {
 }
 
 /// Numbers which have upper bounds
-pub trait UpperBounded {
+pub const trait UpperBounded {
     /// Returns the largest finite number this type can represent
     fn max_value() -> Self;
 }
@@ -44,7 +44,7 @@ impl<T: Bounded> UpperBounded for T {
 
 macro_rules! bounded_impl {
     ($t:ty, $min:expr, $max:expr) => {
-        impl Bounded for $t {
+        const impl Bounded for $t {
             #[inline]
             fn min_value() -> $t {
                 $min
@@ -83,7 +83,7 @@ macro_rules! bounded_impl_nonzero_const {
 
 macro_rules! bounded_impl_nonzero {
     ($t:ty, $min:expr, $max:expr) => {
-        impl Bounded for $t {
+        const impl Bounded for $t {
             #[inline]
             fn min_value() -> $t {
                 // when MSRV is 1.70 we can use $t::MIN

@@ -5,7 +5,7 @@ use crate::float::FloatCore;
 use crate::Num;
 
 /// Useful functions for signed numbers (i.e. numbers that can be negative).
-pub trait Signed: Sized + Num + Neg<Output = Self> {
+pub const trait Signed: Sized + Num + Neg<Output = Self> {
     /// Computes the absolute value.
     ///
     /// For `f32` and `f64`, `NaN` will be returned if the number is `NaN`.
@@ -43,7 +43,7 @@ pub trait Signed: Sized + Num + Neg<Output = Self> {
 
 macro_rules! signed_impl {
     ($($t:ty)*) => ($(
-        impl Signed for $t {
+        const impl Signed for $t {
             #[inline]
             fn abs(&self) -> $t {
                 if self.is_negative() { -*self } else { *self }
